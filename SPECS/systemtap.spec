@@ -24,7 +24,8 @@
 %{!?with_dyninst: %global with_dyninst 0}
 %endif
 %{!?with_bpf: %global with_bpf 0%{?fedora} >= 22 || 0%{?rhel} >= 8}
-%{!?with_systemd: %global with_systemd 0%{?fedora} >= 19 || 0%{?rhel} >= 7}
+# DTS/GTS need to use initscript, not systemd services
+%{!?with_systemd: %global with_systemd 0}
 %{!?with_emacsvim: %global with_emacsvim 0%{?fedora} >= 19 || 0%{?rhel} >= 7}
 %{!?with_java: %global with_java 0}
 %{!?with_debuginfod: %global with_debuginfod 0%{?fedora} >= 25 || 0%{?rhel} >= 7}
@@ -98,7 +99,7 @@
 
 Name: %{?scl_prefix}systemtap
 Version: 4.5
-Release: 3%{?release_override}%{?dist}
+Release: 6%{?release_override}%{?dist}
 # for version, see also configure.ac
 
 
@@ -134,6 +135,9 @@ License: GPLv2+
 URL: http://sourceware.org/systemtap/
 Source: ftp://sourceware.org/pub/systemtap/releases/systemtap-%{version}.tar.gz
 
+Patch1: rhbz1973751.patch
+Patch2: rhbz2022849.patch
+
 # Build*
 BuildRequires: make
 BuildRequires: gcc-c++
@@ -145,7 +149,7 @@ BuildRequires: pkgconfig(avahi-client)
 BuildRequires: elfutils-debuginfod-client-devel >= 0.179
 %endif
 %if %{with_dyninst}
-BuildRequires: dyninst-devel >= 10.0
+BuildRequires: dyninst-devel >= 11.0
 BuildRequires: pkgconfig(libselinux)
 %endif
 %if %{with_sqlite}
@@ -538,6 +542,9 @@ systemtap-runtime-virthost machine to execute systemtap scripts.
 
 %prep
 %setup -q -n systemtap-%{version}
+
+%patch1 -p1
+%patch2 -p1
 
 %build
 
@@ -1229,6 +1236,16 @@ exit 0
 
 # PRERELEASE
 %changelog
+* Fri Nov 05 2021 Frank Ch. Eigler <fche@redhat.com> - 4.5-6
+- rhbz2022849: kernel 4.18.0-348.6 compatibility backports
+
+* Fri Nov 05 2021 Frank Ch. Eigler <fche@redhat.com> - 4.5-5
+- rhbz1973751: inconsistent datatype of server_ip in nfs_proc tapset
+
+* Fri Jun 18 2021 Frank Ch. Eigler <fche@redhat.com> - 4.5-4
+- rhbz1970373: force initscript for stap-server etc
+- rhbz1970356: require dyninst 11
+
 * Thu May 27 2021 Frank Ch. Eigler <fche@redhat.com> - 4.5-3
 - rhbz1965277: disable virt subrpms.
 
