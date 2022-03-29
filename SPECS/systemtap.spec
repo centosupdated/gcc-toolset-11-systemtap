@@ -99,7 +99,7 @@
 
 Name: %{?scl_prefix}systemtap
 Version: 4.5
-Release: 4%{?release_override}%{?dist}
+Release: 6%{?release_override}%{?dist}
 # for version, see also configure.ac
 
 
@@ -134,6 +134,9 @@ Summary: Programmable system-wide instrumentation system
 License: GPLv2+
 URL: http://sourceware.org/systemtap/
 Source: ftp://sourceware.org/pub/systemtap/releases/systemtap-%{version}.tar.gz
+
+Patch1: rhbz1973751.patch
+Patch2: rhbz2022849.patch
 
 # Build*
 BuildRequires: make
@@ -539,6 +542,9 @@ systemtap-runtime-virthost machine to execute systemtap scripts.
 
 %prep
 %setup -q -n systemtap-%{version}
+
+%patch1 -p1
+%patch2 -p1
 
 %build
 
@@ -1230,6 +1236,12 @@ exit 0
 
 # PRERELEASE
 %changelog
+* Fri Nov 05 2021 Frank Ch. Eigler <fche@redhat.com> - 4.5-6
+- rhbz2022849: kernel 4.18.0-348.6 compatibility backports
+
+* Fri Nov 05 2021 Frank Ch. Eigler <fche@redhat.com> - 4.5-5
+- rhbz1973751: inconsistent datatype of server_ip in nfs_proc tapset
+
 * Fri Jun 18 2021 Frank Ch. Eigler <fche@redhat.com> - 4.5-4
 - rhbz1970373: force initscript for stap-server etc
 - rhbz1970356: require dyninst 11
